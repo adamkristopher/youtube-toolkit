@@ -72,19 +72,19 @@ describe('Storage', () => {
       expect(saved.data).toEqual({ sessions: 100 });
     });
 
-    it('should include extra info in filename when provided', async () => {
+    it('should use name as filename when provided', async () => {
       // Arrange
       const data = { pageViews: 500 };
-      const category = 'reports';
-      const operation = 'page_views';
-      const extraInfo = '7d';
+      const category = 'channels';
+      const operation = 'channel_analysis';
+      const name = 'George Vlasyev';
 
       // Act
       const { saveResult } = await import('../../src/core/storage.js');
-      const filepath = saveResult(data, category, operation, extraInfo);
+      const filepath = saveResult(data, category, operation, name);
 
       // Assert
-      expect(filepath).toContain('__7d');
+      expect(filepath).toContain('george_vlasyev.json');
     });
 
     it('should create category subdirectory if it does not exist', async () => {
@@ -102,17 +102,17 @@ describe('Storage', () => {
       expect(existsSync(filepath)).toBe(true);
     });
 
-    it('should include property ID in metadata', async () => {
+    it('should include name in metadata when provided', async () => {
       // Arrange
       const data = { sessions: 100 };
 
       // Act
       const { saveResult, loadResult } = await import('../../src/core/storage.js');
-      const filepath = saveResult(data, 'reports', 'overview');
+      const filepath = saveResult(data, 'channels', 'overview', 'Test Channel');
       const saved = loadResult(filepath);
 
       // Assert
-      expect(saved.metadata.propertyId).toBe('test-property');
+      expect(saved.metadata.name).toBe('Test Channel');
     });
   });
 

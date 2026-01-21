@@ -13,8 +13,7 @@ export interface ResultMetadata {
   savedAt: string;
   category: string;
   operation: string;
-  propertyId: string;
-  extraInfo?: string;
+  name?: string;
 }
 
 /**
@@ -50,16 +49,16 @@ function sanitizeFilename(str: string): string {
  * Save result data to a JSON file with metadata wrapper
  *
  * @param data - The data to save
- * @param category - Category directory (e.g., 'reports', 'realtime')
- * @param operation - Operation name (e.g., 'page_views', 'traffic_sources')
- * @param extraInfo - Optional extra info for filename
+ * @param category - Category directory (e.g., 'channels', 'videos', 'search')
+ * @param operation - Operation name (e.g., 'channel_analysis', 'video_stats')
+ * @param name - Name for the file (e.g., channel name, video title)
  * @returns The full path to the saved file
  */
 export function saveResult<T>(
   data: T,
   category: string,
   operation: string,
-  extraInfo?: string
+  name?: string
 ): string {
   const settings = getSettings();
   const categoryDir = join(settings.resultsDir, category);
@@ -69,11 +68,16 @@ export function saveResult<T>(
     mkdirSync(categoryDir, { recursive: true });
   }
 
-  // Build filename
-  const timestamp = getTimestamp();
-  const sanitizedOperation = sanitizeFilename(operation);
-  const sanitizedExtra = extraInfo ? `__${sanitizeFilename(extraInfo)}` : '';
-  const filename = `${timestamp}__${sanitizedOperation}${sanitizedExtra}.json`;
+  // Build filename - use name if provided, otherwise operation with timestamp
+  let filename: string;
+  if (name) {
+    const sanitizedName = sanitizeFilename(name).substring(0, 50);
+    filename = `${sanitizedName}.json`;
+  } else {
+    const timestamp = getTimestamp();
+    const sanitizedOperation = sanitizeFilename(operation);
+    filename = `${timestamp}__${sanitizedOperation}.json`;
+  }
   const filepath = join(categoryDir, filename);
 
   // Build wrapped result
@@ -82,8 +86,7 @@ export function saveResult<T>(
       savedAt: new Date().toISOString(),
       category,
       operation,
-      propertyId: settings.propertyId,
-      ...(extraInfo && { extraInfo }),
+      ...(name && { name }),
     },
     data,
   };

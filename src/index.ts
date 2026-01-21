@@ -73,7 +73,8 @@ export async function analyzeChannel(channelId: string): Promise<ChannelAnalysis
     },
   };
 
-  saveResult(result, 'channels', 'channel_analysis', channelId);
+  // Save with channel name as filename
+  saveResult(result, 'channels', 'channel_analysis', channel.title);
 
   console.log('✅ Channel analysis complete\n');
   return result;
@@ -160,7 +161,8 @@ export async function analyzeVideo(videoId: string): Promise<VideoAnalysis> {
     },
   };
 
-  saveResult(result, 'videos', 'video_analysis', videoId);
+  // Save with video title as filename
+  saveResult(result, 'videos', 'video_analysis', video.title);
 
   console.log('✅ Video analysis complete\n');
   return result;

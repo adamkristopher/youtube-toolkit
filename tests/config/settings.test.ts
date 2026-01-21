@@ -83,8 +83,8 @@ describe('Settings', () => {
     });
 
     it('should return invalid when API key is missing', async () => {
-      // Arrange
-      delete process.env.YOUTUBE_API_KEY;
+      // Arrange - set to empty string to override dotenv
+      process.env.YOUTUBE_API_KEY = '';
 
       // Act
       const { validateSettings } = await import('../../src/config/settings.js');
